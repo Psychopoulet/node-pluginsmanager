@@ -18,7 +18,7 @@ A plugins manager
 ## Installation
 
 ```bash
-$ npm install node-pluginsmanager
+$ bun add node-pluginsmanager
 ```
 
 ## Features
@@ -107,8 +107,8 @@ Rules:
 ```bash
 $ git clone git://github.com/Psychopoulet/node-pluginsmanager.git
 $ cd ./node-pluginsmanager
-$ npm install
-$ npm run-script tests
+$ bun install
+$ bun run tests
 ```
 
 ## License

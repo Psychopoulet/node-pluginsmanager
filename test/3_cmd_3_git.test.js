@@ -16,8 +16,6 @@
 
 // const
 
-    const MAX_TIMOUT = 30 * 1000;
-
     const GITHUB_USER = "Psychopoulet";
     const GITHUB_PACKAGE = "node-containerpattern";
 
@@ -213,7 +211,7 @@ describe("cmd / git", () => {
 
             it("should test with valid data", () => {
                 return install.default(DOWNLOADED_PLUGIN_DIRECTORY, GITHUB_USER, GITHUB_PACKAGE);
-            }).timeout(MAX_TIMOUT);
+            });
 
             it("should test with already existing directory", (done) => {
 
@@ -298,7 +296,7 @@ describe("cmd / git", () => {
 
         it("should test with valid data", () => {
             return update.default(DOWNLOADED_PLUGIN_DIRECTORY);
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should reject an empty tag", (done) => {
 
@@ -371,7 +369,7 @@ describe("cmd / git", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
     });
 

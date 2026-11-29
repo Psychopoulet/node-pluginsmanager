@@ -5,9 +5,6 @@
     const { join } = require("node:path");
     const { cp } = require("node:fs/promises");
 
-    // externals
-    const proxyquire = require("proxyquire").noCallThru();
-
     // locals
     const copyPlugin = require(join(__dirname, "utils", "copyPlugin.js"));
     const rmdirp = require(join(__dirname, "..", "lib", "src", "utils", "rmdirp.ts")).default;
@@ -24,7 +21,6 @@
 
     const EVENTS_DATA = "test";
 
-    const MAX_TIMOUT = 30 * 1000;
 
 // mock (avoids real GitHub / git clone)
 
@@ -50,12 +46,9 @@
 
     }
 
-    const PluginsManager = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), {
-        "./cmd/git/gitInstall": {
-            "__esModule": true,
-            "default": _mockGitInstall
-        }
-    }).default;
+    globalThis.__pmMocks.gitInstall = _mockGitInstall;
+
+    const PluginsManager = require(join(__dirname, "..", "lib", "src", "PluginsManager.ts")).default;
 
 // tests
 
@@ -73,6 +66,8 @@ describe("pluginsmanager / install via github", () => {
     });
 
     after(() => {
+
+        delete globalThis.__pmMocks.gitInstall;
 
         return pluginsManager.releaseAll().then(() => {
             return pluginsManager.destroyAll();
@@ -234,7 +229,7 @@ describe("pluginsmanager / install via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should test download already existing repo", (done) => {
 
@@ -287,7 +282,7 @@ describe("pluginsmanager / install via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
     });
 

@@ -6,18 +6,12 @@
     const { homedir, tmpdir } = require("node:os");
     const { join } = require("node:path");
 
-    // externals
-    const proxyquire = require("proxyquire").noCallThru();
-
     // locals
-
     const NPM_DIRECTORY = join(__dirname, "..", "lib", "src", "cmd", "npm");
 
         const install = require(join(NPM_DIRECTORY, "npmInstall.ts"));
 
 // const
-
-    const MAX_TIMOUT = 30 * 1000;
 
     const PLUGINS_DIRECTORY = join(homedir(), "node-pluginsmanager");
 
@@ -58,18 +52,14 @@
 
     }
 
-    const npmInstall = proxyquire(join(NPM_DIRECTORY, "npmInstall.ts"), {
-        "../cmd": {
-            "__esModule": true,
-            "default": _mockCmd
-        }
-    }).default;
+    const npmInstall = install.default;
 
 // private
 
     function _run (packageJson, isBuildMode) {
 
         _calls.length = 0;
+        globalThis.__pmMocks.cmd = _mockCmd;
 
         return mkdtemp(join(tmpdir(), "pluginsmanager-npminstall-")).then((directory) => {
 
@@ -87,6 +77,8 @@
                 });
 
             }).finally(() => {
+
+                delete globalThis.__pmMocks.cmd;
 
                 return rm(directory, {
                     "recursive": true,
@@ -140,7 +132,7 @@ describe("cmd / npm", () => {
             console.log(err);
             return Promise.reject(err);
         });
-    }).timeout(MAX_TIMOUT);
+    });
 
 });
 

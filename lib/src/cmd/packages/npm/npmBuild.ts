@@ -1,7 +1,7 @@
 // deps
 
     // locals
-    import cmd from "../cmd";
+    import cmd from "../../cmd";
 
 // module
 
