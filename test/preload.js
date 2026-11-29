@@ -75,7 +75,9 @@ if ("undefined" === typeof globalThis.after) {
 }
 
 // cmd.ts keeps the spawn it linked. Assignment in a test must update that function.
+// getPackageManagerByName.ts keeps the exec it linked.
 _delegate(childProcess, "spawn");
+_delegate(childProcess, "exec");
 
 const SRC = join(__dirname, "..", "lib", "src");
 const CMD_FILE = join(SRC, "cmd", "cmd.ts");
