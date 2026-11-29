@@ -36,6 +36,8 @@
 
         return _getPackageManagerVersionByName(packageManagerName).then((): boolean => {
             return true;
+        }).catch((): boolean => {
+            return false;
         });
 
     }

@@ -19,7 +19,7 @@
 
 // private
 
-    const VERSION_ERROR = "Failed to get package manager version";
+    const NOT_FOUND_ERROR = "No package manager found";
 
     let _originalExec = null;
 
@@ -61,11 +61,33 @@
 
     }
 
-    function _rejectVersion (err) {
+    function _rejectNotFound (err) {
 
         strictEqual(typeof err, "object", "generated error is not as expected");
         ok(err instanceof Error, "generated error is not as expected");
-        strictEqual(err.message, VERSION_ERROR, "generated error message is not as expected");
+        strictEqual(err.message, NOT_FOUND_ERROR, "generated error message is not as expected");
+
+    }
+
+    function _installHooks () {
+
+        before(() => {
+            _originalExec = childProcess.exec;
+        });
+
+        beforeEach(() => {
+
+            delete globalThis.__pmMocks.getPackageManagerByName;
+            childProcess.exec = _originalExec;
+
+        });
+
+        after(() => {
+
+            delete globalThis.__pmMocks.getPackageManagerByName;
+            childProcess.exec = _originalExec;
+
+        });
 
     }
 
@@ -73,23 +95,7 @@
 
 describe("cmd / getPackageManagerByName", () => {
 
-    before(() => {
-        _originalExec = childProcess.exec;
-    });
-
-    beforeEach(() => {
-
-        delete globalThis.__pmMocks.getPackageManagerByName;
-        childProcess.exec = _originalExec;
-
-    });
-
-    after(() => {
-
-        delete globalThis.__pmMocks.getPackageManagerByName;
-        childProcess.exec = _originalExec;
-
-    });
+    _installHooks();
 
     it("should return bun and probe again on the next call", () => {
 
@@ -143,35 +149,95 @@ describe("cmd / getPackageManagerByName", () => {
 
     });
 
-    it("should reject when bun --version fails", () => {
+});
+
+describe("cmd / getPackageManagerByName / fallback", () => {
+
+    _installHooks();
+
+    it("should return pnpn when bun is missing", () => {
 
         const calls = _mockExec({
-            "bun --version": _fail(new Error("not found"))
+            "bun --version": _fail(new Error("not found")),
+            "pnpn --version": _ok("  9.15.0 \n")
         });
 
-        return getPackageManagerByName().then(() => {
-            throw new Error("tests does not generate error");
-        }).catch((err) => {
+        return getPackageManagerByName().then((name) => {
 
-            _rejectVersion(err);
-            deepStrictEqual(calls, [ "bun --version" ]);
+            strictEqual(name, "pnpn");
+            deepStrictEqual(calls, [
+                "bun --version",
+                "pnpn --version"
+            ]);
 
         });
 
     });
 
-    it("should reject when bun --version writes to stderr", () => {
+    it("should return yarn when bun and pnpn are missing", () => {
 
         const calls = _mockExec({
-            "bun --version": _fail(null, "bun: command not found")
+            "bun --version": _fail(null, "bun: command not found"),
+            "pnpn --version": _fail(new Error("not found")),
+            "yarn --version": _ok("1.22.22\n")
+        });
+
+        return getPackageManagerByName().then((name) => {
+
+            strictEqual(name, "yarn");
+            deepStrictEqual(calls, [
+                "bun --version",
+                "pnpn --version",
+                "yarn --version"
+            ]);
+
+        });
+
+    });
+
+    it("should return npm when bun, pnpn and yarn are missing", () => {
+
+        const calls = _mockExec({
+            "bun --version": _fail(new Error("not found")),
+            "pnpn --version": _fail(null, "pnpn: command not found"),
+            "yarn --version": _fail(new Error("not found")),
+            "npm --version": _ok("10.9.2\n")
+        });
+
+        return getPackageManagerByName().then((name) => {
+
+            strictEqual(name, "npm");
+            deepStrictEqual(calls, [
+                "bun --version",
+                "pnpn --version",
+                "yarn --version",
+                "npm --version"
+            ]);
+
+        });
+
+    });
+
+    it("should reject when no package manager is found", () => {
+
+        const calls = _mockExec({
+            "bun --version": _fail(new Error("not found")),
+            "pnpn --version": _fail(null, "pnpn: command not found"),
+            "yarn --version": _fail(new Error("not found")),
+            "npm --version": _fail(null, "npm: command not found")
         });
 
         return getPackageManagerByName().then(() => {
             throw new Error("tests does not generate error");
         }).catch((err) => {
 
-            _rejectVersion(err);
-            deepStrictEqual(calls, [ "bun --version" ]);
+            _rejectNotFound(err);
+            deepStrictEqual(calls, [
+                "bun --version",
+                "pnpn --version",
+                "yarn --version",
+                "npm --version"
+            ]);
 
         });
 
@@ -180,14 +246,17 @@ describe("cmd / getPackageManagerByName", () => {
     it("should probe again after a failed detection", () => {
 
         _mockExec({
-            "bun --version": _fail(new Error("not found"))
+            "bun --version": _fail(new Error("not found")),
+            "pnpn --version": _fail(new Error("not found")),
+            "yarn --version": _fail(new Error("not found")),
+            "npm --version": _fail(new Error("not found"))
         });
 
         return getPackageManagerByName().then(() => {
             throw new Error("tests does not generate error");
         }).catch((err) => {
 
-            _rejectVersion(err);
+            _rejectNotFound(err);
 
             const calls = _mockExec({
                 "bun --version": _ok("1.4.5\n")
