@@ -1,15 +1,15 @@
 // deps
 
     // locals
-    import getPackageManagerByName from "./getPackageManagerByName";
-    import hasInstallScripts from "./hasInstallScripts";
+    import getPackageManagerByName from "./tools/getPackageManagerByName";
+    import hasInstallScripts from "./tools/hasInstallScripts";
     import cmd from "../cmd";
 
 // types & interfaces
 
     // locals
-    import type { HasInstallScripts } from "./hasInstallScripts";
-    import type { PackageManagerName } from "./getPackageManagerByName";
+    import type { HasInstallScripts } from "./tools/hasInstallScripts";
+    import type { PackageManagerName } from "./tools/getPackageManagerByName";
 
 // module
 
