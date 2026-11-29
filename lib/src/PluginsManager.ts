@@ -37,7 +37,7 @@
 
         // npm
         import packagesInstall from "./cmd/packages/install";
-        import npmBuild from "./cmd/packages/npm/npmBuild";
+        import packagesBuild from "./cmd/packages/build";
 
 // types & interfaces
 
@@ -704,7 +704,7 @@ export default class PluginsManager extends EventEmitter<{
 
                                 this.emit("installing", pluginName, 4, MAX_INSTALL_STEPS, "Building plugin...");
 
-                                return npmBuild(directory);
+                                return packagesBuild(directory);
 
                             // remove dev dependencies
                             }).then((): Promise<void> => {
