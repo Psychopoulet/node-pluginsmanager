@@ -62,6 +62,7 @@
     "@types/semver": "7.8.0",
     "@types/socket.io": "3.0.2",
     "@types/ws": "8.18.2",
+    "ajv": "8.20.0",
     "eslint-plugin-personnallinter": "git+ssh://git@github.com/Psychopoulet/eslint-plugin-personnallinter",
     "express": "5.3.0",
     "husky": "9.1.7",
