@@ -36,8 +36,8 @@
         import gitUpdate from "./cmd/git/gitUpdate";
 
         // npm
-        import npmInstall from "./cmd/npm/npmInstall";
-        import npmBuild from "./cmd/npm/npmBuild";
+        import packagesInstall from "./cmd/packages/install";
+        import packagesBuild from "./cmd/packages/build";
 
 // types & interfaces
 
@@ -697,14 +697,14 @@ export default class PluginsManager extends EventEmitter<{
                             this.emit("installing", pluginName, 3, MAX_INSTALL_STEPS, "Installing dev dependencies...");
 
                             // install plugin with dependencies
-                            return npmInstall(directory, true).then((): Promise<void> => {
+                            return packagesInstall(directory, true).then((): Promise<void> => {
 
                                 this._logger?.("success", "Plugin installed successfully", false, pluginName);
                                 this._logger?.("info", "Building plugin...", false, pluginName);
 
                                 this.emit("installing", pluginName, 4, MAX_INSTALL_STEPS, "Building plugin...");
 
-                                return npmBuild(directory);
+                                return packagesBuild(directory);
 
                             // remove dev dependencies
                             }).then((): Promise<void> => {
@@ -729,7 +729,7 @@ export default class PluginsManager extends EventEmitter<{
                             this._logger?.("debug", "Installing plugin dependencies...", false, pluginName);
                             this.emit("installing", pluginName, 6, MAX_INSTALL_STEPS, "Installing plugin dependencies...");
 
-                            return npmInstall(directory).then((): void => {
+                            return packagesInstall(directory).then((): void => {
 
                                 this._logger?.("success", "Dependencies installed successfully", false, pluginName);
 
@@ -1027,7 +1027,7 @@ export default class PluginsManager extends EventEmitter<{
                         this._logger?.("debug", "Updating dependencies...", false, pluginName);
                         this.emit("updating", pluginName, 5, MAX_UPDATE_STEPS, "Updating dependencies...");
 
-                        return !_plugin.dependencies ? Promise.resolve() : npmInstall(directory);
+                        return !_plugin.dependencies ? Promise.resolve() : packagesInstall(directory);
 
                     }).then((): Promise<void> => {
 

@@ -6,7 +6,6 @@
     const { basename, isAbsolute, join, relative } = require("node:path");
 
     // externals
-    const proxyquire = require("proxyquire").noCallThru();
     const { Orchestrator } = require("node-pluginsmanager-plugin");
 
     // locals
@@ -16,8 +15,6 @@
     const rmdirp = require(join(__dirname, "..", "lib", "src", "utils", "rmdirp.ts")).default;
 
 // const
-
-    const MAX_TIMOUT = 30 * 1000;
 
     const PLUGINS_DIRECTORY = join(__dirname, "plugins");
 
@@ -49,22 +46,19 @@
         });
     }
 
-    const MOCKS = {
-        "./cmd/isGitUsed": {
-            "__esModule": true,
-            "default": mockIsGitUsed
-        },
-        "./cmd/git/gitUpdate": {
-            "__esModule": true,
-            "default": mockGitUpdate
-        },
-        "./utils/getLatestGithubTag": {
-            "__esModule": true,
-            "default": mockGetLatestGithubTag
-        }
-    };
+    function _useDefaults () {
 
-    const PluginsManager = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), MOCKS).default;
+        globalThis.__pmMocks.isGitUsed = mockIsGitUsed;
+        globalThis.__pmMocks.gitUpdate = mockGitUpdate;
+        globalThis.__pmMocks.getLatestGithubTag = mockGetLatestGithubTag;
+        delete globalThis.__pmMocks.gitInstall;
+        delete globalThis.__pmMocks.rmdirp;
+
+    }
+
+    _useDefaults();
+
+    const PluginsManager = require(join(__dirname, "..", "lib", "src", "PluginsManager.ts")).default;
 
 // private
 
@@ -97,6 +91,16 @@
 // tests
 
 describe("pluginsmanager / update via github", () => {
+
+    after(() => {
+
+        delete globalThis.__pmMocks.isGitUsed;
+        delete globalThis.__pmMocks.gitUpdate;
+        delete globalThis.__pmMocks.getLatestGithubTag;
+        delete globalThis.__pmMocks.gitInstall;
+        delete globalThis.__pmMocks.rmdirp;
+
+    });
 
     const pluginsManager = new PluginsManager({
         "directory": PLUGINS_DIRECTORY,
@@ -233,7 +237,7 @@ describe("pluginsmanager / update via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should test update plugins and dependancies with \"repository.url\" parameter", () => {
 
@@ -280,7 +284,7 @@ describe("pluginsmanager / update via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should test update with missing repo", () => {
 
@@ -309,7 +313,7 @@ describe("pluginsmanager / update via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should test update with invalid github link", () => {
 
@@ -339,30 +343,26 @@ describe("pluginsmanager / update via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should test update with already up to date plugin", () => {
 
-            const PluginsManagerOutdated = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), {
-                ...MOCKS,
-                "./utils/getLatestGithubTag": {
-                    "__esModule": true,
-                    "default": () => {
-                        return Promise.resolve({
-                            "name": "0.0.4",
-                            "commit": {
-                                "sha": "abc",
-                                "url": "test"
-                            },
-                            "tarball_url": "test",
-                            "zipball_url": "test",
-                            "node_id": "test"
-                        });
-                    }
-                }
-            }).default;
+            globalThis.__pmMocks.getLatestGithubTag = () => {
 
-            const pluginsManagerOutdated = new PluginsManagerOutdated({
+                return Promise.resolve({
+                    "name": "0.0.4",
+                    "commit": {
+                        "sha": "abc",
+                        "url": "test"
+                    },
+                    "tarball_url": "test",
+                    "zipball_url": "test",
+                    "node_id": "test"
+                });
+
+            };
+
+            const pluginsManagerOutdated = new PluginsManager({
                 "directory": PLUGINS_DIRECTORY
             });
 
@@ -391,13 +391,15 @@ describe("pluginsmanager / update via github", () => {
 
             }).finally(() => {
 
+                _useDefaults();
+
                 return pluginsManagerOutdated.releaseAll().then(() => {
                     return pluginsManagerOutdated.destroyAll();
                 });
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should reject a plugin with no valid version", () => {
 
@@ -435,29 +437,26 @@ describe("pluginsmanager / update via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should reject a github tag that is not a version", () => {
 
-            const PluginsManagerBadTag = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), {
-                ...MOCKS,
-                "./utils/getLatestGithubTag": {
-                    "__esModule": true,
-                    "default": () => {
-                        return Promise.resolve({
-                            "name": "not-a-version",
-                            "commit": {
-                                "sha": "abc",
-                                "url": "test"
-                            },
-                            "tarball_url": "test",
-                            "zipball_url": "test",
-                            "node_id": "test"
-                        });
-                    }
-                }
-            }).default;
-            const pluginsManagerBadTag = new PluginsManagerBadTag({
+            globalThis.__pmMocks.getLatestGithubTag = () => {
+
+                return Promise.resolve({
+                    "name": "not-a-version",
+                    "commit": {
+                        "sha": "abc",
+                        "url": "test"
+                    },
+                    "tarball_url": "test",
+                    "zipball_url": "test",
+                    "node_id": "test"
+                });
+
+            };
+
+            const pluginsManagerBadTag = new PluginsManager({
                 "directory": PLUGINS_DIRECTORY
             });
             const pluginName = "test-update-bad-tag";
@@ -485,47 +484,44 @@ describe("pluginsmanager / update via github", () => {
 
             }).finally(() => {
 
+                _useDefaults();
+
                 return rmdirp(join(PLUGINS_DIRECTORY, pluginName));
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should reinstall from github when the plugin directory is not a git repository", () => {
 
             let gitInstallCalled = false;
-            const PluginsManagerNoGit = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), {
-                ...MOCKS,
-                "./cmd/isGitUsed": {
-                    "__esModule": true,
-                    "default": () => {
-                        return Promise.resolve(false);
-                    }
-                },
-                "./cmd/git/gitInstall": {
-                    "__esModule": true,
-                    "default": () => {
-                        gitInstallCalled = true;
-                        return Promise.resolve();
-                    }
-                },
-                "./utils/getLatestGithubTag": {
-                    "__esModule": true,
-                    "default": () => {
-                        return Promise.resolve({
-                            "name": "9.9.9",
-                            "commit": {
-                                "sha": "abc",
-                                "url": "test"
-                            },
-                            "tarball_url": "test",
-                            "zipball_url": "test",
-                            "node_id": "test"
-                        });
-                    }
-                }
-            }).default;
-            const pluginsManagerNoGit = new PluginsManagerNoGit({
+
+            globalThis.__pmMocks.isGitUsed = () => {
+                return Promise.resolve(false);
+            };
+            globalThis.__pmMocks.gitInstall = () => {
+
+                gitInstallCalled = true;
+
+                return Promise.resolve();
+
+            };
+            globalThis.__pmMocks.getLatestGithubTag = () => {
+
+                return Promise.resolve({
+                    "name": "9.9.9",
+                    "commit": {
+                        "sha": "abc",
+                        "url": "test"
+                    },
+                    "tarball_url": "test",
+                    "zipball_url": "test",
+                    "node_id": "test"
+                });
+
+            };
+
+            const pluginsManagerNoGit = new PluginsManager({
                 "directory": PLUGINS_DIRECTORY
             });
             const pluginName = "test-update-without-git";
@@ -553,11 +549,13 @@ describe("pluginsmanager / update via github", () => {
 
             }).finally(() => {
 
+                _useDefaults();
+
                 return rmdirp(join(PLUGINS_DIRECTORY, pluginName));
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should drop the plugin when the update fails after release", () => {
 
@@ -567,45 +565,34 @@ describe("pluginsmanager / update via github", () => {
             const directory = join(PLUGINS_DIRECTORY, pluginName);
             const resourcesDirectory = join(__dirname, "resources-update-failed");
             const pluginResources = join(resourcesDirectory, pluginName);
-            const PluginsManagerFailed = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), {
-                ...MOCKS,
-                "./utils/rmdirp": {
-                    "__esModule": true,
-                    "default": (target) => {
+            globalThis.__pmMocks.rmdirp = (target) => {
 
-                        if (target === directory && !pluginDirectoryRemovalFailed) {
+                if (target === directory && !pluginDirectoryRemovalFailed) {
 
-                            pluginDirectoryRemovalFailed = true;
+                    pluginDirectoryRemovalFailed = true;
 
-                            return Promise.reject(new Error("rmdirp failed"));
+                    return Promise.reject(new Error("rmdirp failed"));
 
-                        }
-
-                        return rmdirp(target);
-
-                    }
-                },
-                "./cmd/git/gitUpdate": {
-                    "__esModule": true,
-                    "default": () => {
-                        return Promise.reject(new Error("git update failed"));
-                    }
-                },
-                "./cmd/git/gitInstall": {
-                    "__esModule": true,
-                    "default": (_directory, _user, repo) => {
-
-                        gitInstallCalled = true;
-
-                        return copyPlugin(PLUGINS_DIRECTORY, "test-good-plugin", repo, {
-                            "name": repo,
-                            "dependencies": {}
-                        });
-
-                    }
                 }
-            }).default;
-            const pluginsManagerFailed = new PluginsManagerFailed({
+
+                return globalThis.__pmOriginals.rmdirp(target);
+
+            };
+            globalThis.__pmMocks.gitUpdate = () => {
+                return Promise.reject(new Error("git update failed"));
+            };
+            globalThis.__pmMocks.gitInstall = (_directory, _user, repo) => {
+
+                gitInstallCalled = true;
+
+                return copyPlugin(PLUGINS_DIRECTORY, "test-good-plugin", repo, {
+                    "name": repo,
+                    "dependencies": {}
+                });
+
+            };
+
+            const pluginsManagerFailed = new PluginsManager({
                 "directory": PLUGINS_DIRECTORY,
                 "externalResourcesDirectory": resourcesDirectory
             });
@@ -670,43 +657,43 @@ describe("pluginsmanager / update via github", () => {
 
             }).finally(() => {
 
+                _useDefaults();
+
                 return _releaseManager(pluginsManagerFailed, directory).then(() => {
                     return rmdirp(resourcesDirectory);
                 });
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should keep the plugin when the update fails before release", () => {
 
             let gitInstallCalled = false;
-            const PluginsManagerUpToDate = proxyquire(join(__dirname, "..", "lib", "src", "PluginsManager.ts"), {
-                ...MOCKS,
-                "./utils/getLatestGithubTag": {
-                    "__esModule": true,
-                    "default": () => {
-                        return Promise.resolve({
-                            "name": "0.0.4",
-                            "commit": {
-                                "sha": "abc",
-                                "url": "test"
-                            },
-                            "tarball_url": "test",
-                            "zipball_url": "test",
-                            "node_id": "test"
-                        });
-                    }
-                },
-                "./cmd/git/gitInstall": {
-                    "__esModule": true,
-                    "default": () => {
-                        gitInstallCalled = true;
-                        return Promise.reject(new Error("git install reached"));
-                    }
-                }
-            }).default;
-            const pluginsManagerUpToDate = new PluginsManagerUpToDate({
+
+            globalThis.__pmMocks.getLatestGithubTag = () => {
+
+                return Promise.resolve({
+                    "name": "0.0.4",
+                    "commit": {
+                        "sha": "abc",
+                        "url": "test"
+                    },
+                    "tarball_url": "test",
+                    "zipball_url": "test",
+                    "node_id": "test"
+                });
+
+            };
+            globalThis.__pmMocks.gitInstall = () => {
+
+                gitInstallCalled = true;
+
+                return Promise.reject(new Error("git install reached"));
+
+            };
+
+            const pluginsManagerUpToDate = new PluginsManager({
                 "directory": PLUGINS_DIRECTORY
             });
             const pluginName = "test-update-failed-before";
@@ -754,11 +741,13 @@ describe("pluginsmanager / update via github", () => {
 
             }).finally(() => {
 
+                _useDefaults();
+
                 return _releaseManager(pluginsManagerUpToDate, directory);
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
         it("should drop the plugin when destroy fails after release", () => {
 
@@ -822,7 +811,7 @@ describe("pluginsmanager / update via github", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
     });
 

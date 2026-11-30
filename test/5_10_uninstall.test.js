@@ -14,8 +14,6 @@
 
 // const
 
-    const MAX_TIMOUT = 30 * 1000;
-
     const PLUGINS_DIRECTORY = join(__dirname, "plugins");
         const TEST_PLUGIN_DIRECTORY = join(PLUGINS_DIRECTORY, "test-uninstall");
 
@@ -139,7 +137,7 @@ describe("pluginsmanager / uninstall", () => {
 
             });
 
-        }).timeout(MAX_TIMOUT);
+        });
 
     });
 

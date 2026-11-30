@@ -8,10 +8,6 @@
     const PluginsManager = require(join(__dirname, "..", "lib", "src", "main.cts"));
     const copyPlugin = require(join(__dirname, "utils", "copyPlugin.js"));
 
-// const
-
-    const MAX_TIMOUT = 30 * 1000;
-
 // tests
 
 describe("pluginsmanager / checkAllModules", () => {
@@ -70,6 +66,6 @@ describe("pluginsmanager / checkAllModules", () => {
 
         });
 
-    }).timeout(MAX_TIMOUT);
+    });
 
 });
