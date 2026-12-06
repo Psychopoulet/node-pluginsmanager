@@ -73,10 +73,6 @@
     "used-deps-analyzer": "0.4.2",
     "ws": "8.23.1"
   },
-  "overrides": {
-    "glob": "14.0.3",
-    "minimatch": "11.0.1"
-  },
 
   "keywords": [
     "plugin",
