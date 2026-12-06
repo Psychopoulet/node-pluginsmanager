@@ -27,7 +27,7 @@
 
 describe("createPluginByDirectory", () => {
 
-    before(() => {
+    beforeAll(() => {
 
         return mkdir(NOT_PLUGIN, {
             "recursive": true
@@ -47,7 +47,7 @@ describe("createPluginByDirectory", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return rm(NOT_PLUGIN, {
             "recursive": true

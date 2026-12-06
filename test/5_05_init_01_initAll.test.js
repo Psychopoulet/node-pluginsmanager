@@ -210,7 +210,7 @@ describe("pluginsmanager / initAll", () => {
             "directory": PLUGINS_DIRECTORY
         });
 
-        before(() => {
+        beforeAll(() => {
             return pluginsManager.loadAll();
         });
 
@@ -222,7 +222,7 @@ describe("pluginsmanager / initAll", () => {
             return pluginsManager.releaseAll();
         });
 
-        after(() => {
+        afterAll(() => {
             return pluginsManager.destroyAll();
         });
 

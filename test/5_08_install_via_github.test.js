@@ -61,11 +61,11 @@ describe("pluginsmanager / install via github", () => {
         }
     });
 
-    before(() => {
+    beforeAll(() => {
         return pluginsManager.loadAll();
     });
 
-    after(() => {
+    afterAll(() => {
 
         delete globalThis.__pmMocks.gitInstall;
 

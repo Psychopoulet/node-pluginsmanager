@@ -11,7 +11,7 @@ describe("compilation typescript", () => {
 
     describe("commonjs", () => {
 
-        after(() => {
+        afterAll(() => {
             return unlink(join(__dirname, "typescript", "compilation.cjs"));
         });
 

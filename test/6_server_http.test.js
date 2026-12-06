@@ -28,7 +28,7 @@ describe("Server test", () => {
     let runningServer = null;
     let runningSocketServer = null;
 
-    before(() => {
+    beforeAll(() => {
 
         return pluginsManager.setOrder([ "test-good-plugin-without-dependencies" ]).then(() => {
             return pluginsManager.loadAll();
@@ -69,7 +69,7 @@ describe("Server test", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return Promise.resolve().then(() => {
 

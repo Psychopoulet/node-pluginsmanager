@@ -92,7 +92,7 @@
 
 describe("pluginsmanager / update via github", () => {
 
-    after(() => {
+    afterAll(() => {
 
         delete globalThis.__pmMocks.isGitUsed;
         delete globalThis.__pmMocks.gitUpdate;

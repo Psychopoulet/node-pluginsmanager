@@ -71,7 +71,7 @@
 
     function _installHooks () {
 
-        before(() => {
+        beforeAll(() => {
             _originalExec = childProcess.exec;
         });
 
@@ -82,7 +82,7 @@
 
         });
 
-        after(() => {
+        afterAll(() => {
 
             delete globalThis.__pmMocks.getPackageManagerByName;
             childProcess.exec = _originalExec;
