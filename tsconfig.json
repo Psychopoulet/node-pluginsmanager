@@ -21,7 +21,7 @@
 		"noUnusedParameters": true,
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,
-		"types": [ "node", "semver", "express", "socket.io", "ws" ]
+		"types": [ "node", "semver", "express", "ws" ]
 
 	},
 	"include": [
