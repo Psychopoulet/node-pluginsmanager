@@ -289,7 +289,7 @@
 
 describe("cmd / packages", () => {
 
-    before(() => {
+    beforeAll(() => {
 
         return mkdir(PLUGINS_DIRECTORY, {
             "recursive": true
@@ -305,7 +305,7 @@ describe("cmd / packages", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return rm(PLUGINS_DIRECTORY, {
             "recursive": true

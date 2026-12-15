@@ -42,7 +42,7 @@
 
 describe("cmd / git", () => {
 
-    before(() => {
+    beforeAll(() => {
 
         return mkdir(PLUGINS_DIRECTORY, {
             "recursive": true
@@ -50,7 +50,7 @@ describe("cmd / git", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return rm(PLUGINS_DIRECTORY, {
             "recursive": true

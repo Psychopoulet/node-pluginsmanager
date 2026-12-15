@@ -89,7 +89,7 @@ describe("pluginsmanager / uninstall", () => {
 
     describe("execute", () => {
 
-        after(() => {
+        afterAll(() => {
 
             pluginsManager.removeAllListeners();
 

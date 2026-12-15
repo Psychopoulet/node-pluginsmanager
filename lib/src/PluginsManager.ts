@@ -45,9 +45,7 @@
     import type { IncomingMessage, ServerResponse } from "node:http";
 
     // externals
-    import type { Orchestrator, tLogger } from "node-pluginsmanager-plugin";
-    import type { Server as WebSocketServer } from "ws";
-    import type { Server as SocketIOServer } from "socket.io";
+    import type { Orchestrator, tEventServer, tLogger } from "node-pluginsmanager-plugin";
 
     // locals
     import type { PluginToLoad } from "./loadSortedPlugins";
@@ -337,7 +335,7 @@ export default class PluginsManager extends EventEmitter<{
         }
 
         // middleware for socket to add bilateral push events
-        public socketMiddleware (server: WebSocketServer | SocketIOServer): void {
+        public socketMiddleware (server: tEventServer): void {
 
             this.plugins.filter((plugin: Orchestrator): boolean => {
                 return "function" === typeof plugin.socketMiddleware;

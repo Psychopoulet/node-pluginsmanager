@@ -15,7 +15,7 @@ describe("pluginsmanager / beforeLoadAll", () => {
         "directory": join(__dirname, "plugins")
     });
 
-    after(() => {
+    afterAll(() => {
         return pluginsManager.destroyAll();
     });
 

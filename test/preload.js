@@ -5,7 +5,7 @@
     const { join } = require("node:path");
 
     // externals
-    const { afterAll, beforeAll, mock } = require("bun:test");
+    const { mock } = require("bun:test");
 
 // private
 
@@ -61,18 +61,6 @@
     }
 
 // module
-
-if ("undefined" === typeof globalThis.before) {
-
-    globalThis.before = beforeAll;
-
-}
-
-if ("undefined" === typeof globalThis.after) {
-
-    globalThis.after = afterAll;
-
-}
 
 // cmd.ts keeps the spawn it linked. Assignment in a test must update that function.
 // getPackageManagerByName.ts keeps the exec it linked.

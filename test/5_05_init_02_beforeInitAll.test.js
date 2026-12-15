@@ -15,11 +15,11 @@ describe("pluginsmanager / beforeInitAll", () => {
         "directory": join(__dirname, "plugins")
     });
 
-    before(() => {
+    beforeAll(() => {
         return pluginsManager.loadAll();
     });
 
-    after(() => {
+    afterAll(() => {
 
         return pluginsManager.releaseAll().then(() => {
             return pluginsManager.destroyAll();

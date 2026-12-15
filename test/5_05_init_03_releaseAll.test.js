@@ -19,11 +19,11 @@ describe("pluginsmanager / releaseAll", () => {
         "directory": join(__dirname, "plugins")
     });
 
-    before(() => {
+    beforeAll(() => {
         return pluginsManager.loadAll();
     });
 
-    after(() => {
+    afterAll(() => {
         return pluginsManager.destroyAll();
     });
 
